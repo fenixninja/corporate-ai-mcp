@@ -1,0 +1,45 @@
+{
+  "name": "corporate-ai-mcp",
+  "version": "1.0.0",
+  "description": "Servidor MCP 100% local y determinista de FinOps ROI y QualityOps para Apps y Agentes de IA (corporate.fenix.ninja): 8 tools, 2 prompts, 2 resources y auditoría local de repositorios (0 bytes out).",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "corporate-ai-mcp": "dist/index.js"
+  },
+  "homepage": "https://corporate.fenix.ninja/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fenixninja/corporate-ai-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fenixninja/corporate-ai-mcp/issues"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node18 --banner:js='#!/usr/bin/env node\nimport { createRequire } from \"module\"; const require = createRequire(import.meta.url);' --outfile=dist/index.js && chmod +x dist/index.js",
+    "start": "node dist/index.js",
+    "test": "node test/smoke.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "ai-roi",
+    "finops",
+    "qualityops",
+    "appsec",
+    "dora",
+    "owasp-llm",
+    "fenix-ninja"
+  ],
+  "author": "fenix.ninja",
+  "license": "MIT",
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "esbuild": "^0.25.0",
+    "zod": "^3.24.0"
+  }
+}
