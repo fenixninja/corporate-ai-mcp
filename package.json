@@ -1,7 +1,7 @@
 {
   "name": "corporate-ai-mcp",
-  "version": "1.0.0",
-  "description": "Servidor MCP 100% local y determinista de FinOps ROI y QualityOps para Apps y Agentes de IA (corporate.fenix.ninja): 8 tools, 2 prompts, 2 resources y auditoría local de repositorios (0 bytes out).",
+  "version": "1.1.0",
+  "description": "Servidor MCP 100% local y determinista de FinOps ROI, QualityOps y Pentesting Agéntico para Apps y Agentes de IA (corporate.fenix.ninja): 10 tools, 2 prompts, 2 resources y auditoría local de repositorios (0 bytes out).",
   "type": "module",
   "main": "dist/index.js",
   "bin": {

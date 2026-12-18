@@ -21979,6 +21979,137 @@ function auditRepoQualityops(repoPath) {
   };
 }
 
+// src/pentest.ts
+var MARKET_BENCHMARKS_2026 = {
+  source: "PortSwigger Going Deeper: AI Agents and Pentesting 2026 (N=918, 95 countries)",
+  workloadIncreasedPct: 64,
+  depthGapNamedMostPct: 41,
+  shadowAiUnapprovedActiveUsersPct: 55,
+  topBarrierPrivacyOrResidencyPct: 41,
+  topTrustConditionScopePermissionsPct: 30,
+  secondTrustConditionActionEvidenceLogPct: 23,
+  activeUsersRequiringHumanInLoopPct: 81,
+  allowFullyUnattendedPct: 10
+};
+var FENIX_OBJECTION_BLUEPRINT = [
+  {
+    marketFear: "Fuga / residencia de datos (41 %)",
+    fenixEngineeringAnswer: "Arquitectura local / privada (0 bytes fuera en auditor\xEDas), minimizaci\xF3n PII en vuelo y cumplimiento EU AI Act / RGPD.",
+    suiteUrl: "https://europa.fenix.ninja/"
+  },
+  {
+    marketFear: "Falta de l\xEDmites de scope y permisos (30 %)",
+    fenixEngineeringAnswer: "Agentes con guardrails estrictos de alcance, identidades no humanas (NHI) con tokens ef\xEDmeros y ACL pre-filtering antes de consultar \xEDndices o APIs.",
+    suiteUrl: "https://rag.corporate.fenix.ninja/"
+  },
+  {
+    marketFear: "Falta de evidencias auditables (23 %)",
+    fenixEngineeringAnswer: "Trazas inalterables append-only con cadena hash (prev_hash + firma) y observabilidad OpenTelemetry externa al LLM.",
+    suiteUrl: "https://qualityops.corporate.fenix.ninja/"
+  },
+  {
+    marketFear: "Perder el control humano sobre qu\xE9 cuenta (81 %)",
+    fenixEngineeringAnswer: "Human-in-the-Loop (HITL) determinista: el agente investiga zonas inexploradas en profundidad, pero el humano valida severidad, impacto y firma antes de actuar.",
+    suiteUrl: "https://qualityops.corporate.fenix.ninja/"
+  }
+];
+function assessAgenticPentestReadiness(input) {
+  const weights = {
+    dataResidencyControl: { local_or_eu_private: 30, cloud_dpa: 18, unverified: 0 },
+    scopeAndAclGuardrails: { strict_nhi_acl: 30, basic_allowlist: 15, none: 0 },
+    evidenceAuditLog: { append_only_hashed: 20, standard_logs: 10, none: 0 },
+    humanSignOffHitl: { mandatory_before_action: 20, post_review: 10, unattended: 0 }
+  };
+  const scorePct = weights.dataResidencyControl[input.dataResidencyControl] + weights.scopeAndAclGuardrails[input.scopeAndAclGuardrails] + weights.evidenceAuditLog[input.evidenceAuditLog] + weights.humanSignOffHitl[input.humanSignOffHitl];
+  const blockingGaps = [];
+  if (input.dataResidencyControl === "unverified") {
+    blockingGaps.push(
+      "Privacidad/residencia sin verificar (barrera n\xBA 1 del 41 %): exige ejecuci\xF3n local/UE o DPA sin reentrenamiento."
+    );
+  }
+  if (input.scopeAndAclGuardrails !== "strict_nhi_acl") {
+    blockingGaps.push(
+      "L\xEDmites de scope insuficientes (condici\xF3n n\xBA 1 del 30 %): aplica guardrails duros de alcance, tokens NHI ef\xEDmeros y ACL pre-filtering."
+    );
+  }
+  if (input.evidenceAuditLog !== "append_only_hashed") {
+    blockingGaps.push(
+      "Sin registro inalterable de evidencias (condici\xF3n n\xBA 2 del 23 %): habilita trazas append-only con prev_hash y OpenTelemetry externo al LLM."
+    );
+  }
+  if (input.humanSignOffHitl !== "mandatory_before_action") {
+    blockingGaps.push(
+      "Control humano d\xE9bil (81 % de usuarios activos exige HITL): bloquea acciones/reportes cr\xEDticos sin firma humana expl\xEDcita."
+    );
+  }
+  if (input.currentlyUsingUnapprovedAgents) {
+    blockingGaps.push(
+      "Riesgo activo de Shadow AI ofensivo (55 % del mercado): regularizar pol\xEDtica de uso y aislar credenciales de prueba de inmediato."
+    );
+  }
+  let readinessBand = "BLOCKED_SHADOW_AI_RISK";
+  if (scorePct >= 85 && !input.currentlyUsingUnapprovedAgents) {
+    readinessBand = "APPROVED_FOR_PRODUCTION";
+  } else if (scorePct >= 55 && input.dataResidencyControl !== "unverified" && input.scopeAndAclGuardrails !== "none") {
+    readinessBand = "CONDITIONAL_PILOT";
+  }
+  return {
+    readinessBand,
+    scorePct,
+    shadowAiWarning: Boolean(input.currentlyUsingUnapprovedAgents),
+    blockingGaps,
+    objectionToEngineeringMap: FENIX_OBJECTION_BLUEPRINT,
+    marketContext2026: MARKET_BENCHMARKS_2026
+  };
+}
+function scoreAiPentestVendor(input) {
+  const checks = [
+    {
+      id: "data_destination_and_models",
+      question: "\xBFAd\xF3nde van los datos de test, qu\xE9 modelos los ven y d\xF3nde se almacenan?",
+      passed: input.disclosesDataDestinationAndModels,
+      mitigation: "Exigir arquitectura local/privada o residencia UE sin entrenamiento con datos del cliente."
+    },
+    {
+      id: "hard_scope_and_action_log",
+      question: "\xBFQu\xE9 limita exactamente lo que el agente puede tocar y qu\xE9 registro de acciones/hallazgos conserva?",
+      passed: input.enforcesHardScopeAndActionLog,
+      mitigation: "Exigir guardrails duros de scope, tokens ef\xEDmeros y log inalterable append-only exportable."
+    },
+    {
+      id: "human_sign_off",
+      question: "\xBFD\xF3nde aprueba una persona y qui\xE9n confirma un hallazgo antes de actuar?",
+      passed: input.providesExplicitHumanSignOff,
+      mitigation: "Configurar puerta HITL obligatoria antes de explotar, remediar o abrir tickets cr\xEDticos."
+    },
+    {
+      id: "depth_and_reproducible_evidence",
+      question: "\xBFC\xF3mo demuestra profundidad real (no solo cobertura) y qu\xE9 evidencia acompa\xF1a cada hallazgo?",
+      passed: input.provesDepthWithReproducibleEvidence,
+      mitigation: "Requerir prueba de impacto en l\xF3gica de negocio y evidencia reproducible (HTTP/trace) por hallazgo."
+    }
+  ];
+  const score = checks.filter((c) => c.passed).length;
+  const passedCriteria = checks.filter((c) => c.passed).map((c) => c.id);
+  const failedCriteria = checks.filter((c) => !c.passed).map((c) => ({ id: c.id, question: c.question, requiredMitigation: c.mitigation }));
+  let verdict = "BLOCK_VENDOR";
+  if (score === 4 && input.supportsLocalOrEuResidency !== false) {
+    verdict = "APPROVE_WITH_HITL";
+  } else if (score >= 2 && input.disclosesDataDestinationAndModels && input.enforcesHardScopeAndActionLog) {
+    verdict = "CONDITIONAL_PILOT";
+  }
+  return {
+    vendorName: input.vendorName,
+    verdict,
+    score: `${score}/4`,
+    localOrEuResidency: input.supportsLocalOrEuResidency ?? null,
+    passedCriteria,
+    failedCriteria,
+    cisoRecommendation: verdict === "APPROVE_WITH_HITL" ? `Proveedor ${input.vendorName} apto para despliegue corporativo con supervisi\xF3n humana (HITL) y auditor\xEDa continua.` : verdict === "CONDITIONAL_PILOT" ? `Autorizar solo piloto acotado en entorno staging con ${input.vendorName} hasta cerrar los criterios pendientes.` : `Bloquear compra/uso productivo de ${input.vendorName}: incumple requisitos m\xEDnimos de residencia, scope o trazabilidad CISO.`,
+    marketContext2026: MARKET_BENCHMARKS_2026
+  };
+}
+
 // src/catalog.ts
 var CORPORATE_GLOSSARY = [
   { term: "Repeat Tax", area: "FinOps & ROI", summary: "Coste oculto de rehacer integraciones, seguridad y monitoreo desde cero en cada nuevo agente." },
@@ -22022,7 +22153,7 @@ var CORPORATE_PROMPTS = [
 // src/index.ts
 var server = new McpServer({
   name: "corporate-ai-mcp",
-  version: "1.0.0"
+  version: "1.1.0"
 });
 function jsonResult(data) {
   return {
@@ -22131,6 +22262,31 @@ server.tool(
     impactLevel: external_exports.enum(["low", "medium", "high"])
   },
   async (args) => jsonResult(generateAuditTraceSchema(args))
+);
+server.tool(
+  "assess_agentic_pentest_readiness",
+  "Eval\xFAa si un equipo puede aprobar agentes IA en pentesting/AppSec (saliendo del 55 % Shadow AI) frente a los 4 miedos del mercado 2026: residencia de datos (41 %), l\xEDmites de scope/ACL (30 %), evidencias append-only (23 %) y control humano HITL (81 %).",
+  {
+    dataResidencyControl: external_exports.enum(["local_or_eu_private", "cloud_dpa", "unverified"]),
+    scopeAndAclGuardrails: external_exports.enum(["strict_nhi_acl", "basic_allowlist", "none"]),
+    evidenceAuditLog: external_exports.enum(["append_only_hashed", "standard_logs", "none"]),
+    humanSignOffHitl: external_exports.enum(["mandatory_before_action", "post_review", "unattended"]),
+    currentlyUsingUnapprovedAgents: external_exports.boolean().optional()
+  },
+  async (args) => jsonResult(assessAgenticPentestReadiness(args))
+);
+server.tool(
+  "score_ai_pentest_vendor",
+  "Audita un proveedor de agentes de pentesting IA con las 4 preguntas obligatorias CISO (destino/modelos de datos, l\xEDmites de scope y log de acciones, firma humana HITL y evidencia reproducible de profundidad) devolviendo veredicto Go/Pilot/Block.",
+  {
+    vendorName: external_exports.string().min(1),
+    disclosesDataDestinationAndModels: external_exports.boolean(),
+    enforcesHardScopeAndActionLog: external_exports.boolean(),
+    providesExplicitHumanSignOff: external_exports.boolean(),
+    provesDepthWithReproducibleEvidence: external_exports.boolean(),
+    supportsLocalOrEuResidency: external_exports.boolean().optional()
+  },
+  async (args) => jsonResult(scoreAiPentestVendor(args))
 );
 server.prompt(
   "executive_business_case",

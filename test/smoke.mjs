@@ -49,7 +49,7 @@ try {
   assert.equal(init.serverInfo.name, 'corporate-ai-mcp');
 
   const toolsRes = await rpc('tools/list');
-  assert.equal(toolsRes.tools.length, 8, `Expected 8 tools, got ${toolsRes.tools.length}`);
+  assert.equal(toolsRes.tools.length, 10, `Expected 10 tools, got ${toolsRes.tools.length}`);
 
   const promptsRes = await rpc('prompts/list');
   assert.equal(promptsRes.prompts.length, 2);
@@ -93,7 +93,39 @@ try {
   const traceData = JSON.parse(traceRes.content[0].text);
   assert.equal(traceData.hitlPolicy.mode, 'PAUSA_OBLIGATORIA_HITL');
 
-  console.log('SMOKE TEST PASSED: 8 tools, 2 prompts, 2 resources, all JSON-RPC calls OK!');
+  // Test assess_agentic_pentest_readiness
+  const readyRes = await rpc('tools/call', {
+    name: 'assess_agentic_pentest_readiness',
+    arguments: {
+      dataResidencyControl: 'local_or_eu_private',
+      scopeAndAclGuardrails: 'strict_nhi_acl',
+      evidenceAuditLog: 'append_only_hashed',
+      humanSignOffHitl: 'mandatory_before_action',
+      currentlyUsingUnapprovedAgents: false,
+    },
+  });
+  const readyData = JSON.parse(readyRes.content[0].text);
+  assert.equal(readyData.readinessBand, 'APPROVED_FOR_PRODUCTION');
+  assert.equal(readyData.scorePct, 100);
+  assert.equal(readyData.objectionToEngineeringMap.length, 4);
+
+  // Test score_ai_pentest_vendor
+  const vendorRes = await rpc('tools/call', {
+    name: 'score_ai_pentest_vendor',
+    arguments: {
+      vendorName: 'DemoSecAI',
+      disclosesDataDestinationAndModels: true,
+      enforcesHardScopeAndActionLog: true,
+      providesExplicitHumanSignOff: false,
+      provesDepthWithReproducibleEvidence: true,
+      supportsLocalOrEuResidency: true,
+    },
+  });
+  const vendorData = JSON.parse(vendorRes.content[0].text);
+  assert.equal(vendorData.verdict, 'CONDITIONAL_PILOT');
+  assert.equal(vendorData.score, '3/4');
+
+  console.log('SMOKE TEST PASSED: 10 tools, 2 prompts, 2 resources, all JSON-RPC calls OK!');
 } finally {
   proc.kill();
 }

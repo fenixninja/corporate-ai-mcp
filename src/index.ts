@@ -9,11 +9,12 @@ import {
   generateAuditTraceSchema,
 } from './qualityops.js';
 import { auditRepoQualityops } from './repoAudit.js';
+import { assessAgenticPentestReadiness, scoreAiPentestVendor } from './pentest.js';
 import { CORPORATE_GLOSSARY, CORPORATE_PROMPTS } from './catalog.js';
 
 const server = new McpServer({
   name: 'corporate-ai-mcp',
-  version: '1.0.0',
+  version: '1.1.0',
 });
 
 function jsonResult(data: unknown) {
@@ -141,6 +142,35 @@ server.tool(
     impactLevel: z.enum(['low', 'medium', 'high']),
   },
   async (args) => jsonResult(generateAuditTraceSchema(args))
+);
+
+// 9. Agentic Pentesting Readiness (4 Market Fears vs Engineering Controls)
+server.tool(
+  'assess_agentic_pentest_readiness',
+  'Evalúa si un equipo puede aprobar agentes IA en pentesting/AppSec (saliendo del 55 % Shadow AI) frente a los 4 miedos del mercado 2026: residencia de datos (41 %), límites de scope/ACL (30 %), evidencias append-only (23 %) y control humano HITL (81 %).',
+  {
+    dataResidencyControl: z.enum(['local_or_eu_private', 'cloud_dpa', 'unverified']),
+    scopeAndAclGuardrails: z.enum(['strict_nhi_acl', 'basic_allowlist', 'none']),
+    evidenceAuditLog: z.enum(['append_only_hashed', 'standard_logs', 'none']),
+    humanSignOffHitl: z.enum(['mandatory_before_action', 'post_review', 'unattended']),
+    currentlyUsingUnapprovedAgents: z.boolean().optional(),
+  },
+  async (args) => jsonResult(assessAgenticPentestReadiness(args))
+);
+
+// 10. CISO Vendor Scorecard for AI Pentesting Tools (4 Mandatory Questions)
+server.tool(
+  'score_ai_pentest_vendor',
+  'Audita un proveedor de agentes de pentesting IA con las 4 preguntas obligatorias CISO (destino/modelos de datos, límites de scope y log de acciones, firma humana HITL y evidencia reproducible de profundidad) devolviendo veredicto Go/Pilot/Block.',
+  {
+    vendorName: z.string().min(1),
+    disclosesDataDestinationAndModels: z.boolean(),
+    enforcesHardScopeAndActionLog: z.boolean(),
+    providesExplicitHumanSignOff: z.boolean(),
+    provesDepthWithReproducibleEvidence: z.boolean(),
+    supportsLocalOrEuResidency: z.boolean().optional(),
+  },
+  async (args) => jsonResult(scoreAiPentestVendor(args))
 );
 
 // Prompts MCP
